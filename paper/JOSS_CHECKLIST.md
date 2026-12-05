@@ -35,8 +35,7 @@ Checked against the official JOSS review criteria
 ## Community guidelines
 
 - [x] `CONTRIBUTING.md` covers expectations.
-- [ ] `CODE_OF_CONDUCT.md` still to be added — recommended before
-      submission.
+- [x] `CODE_OF_CONDUCT.md` added (Contributor Covenant 2.1).
 - [x] Community interaction documented (GitHub issues/PRs).
 
 ## Paper
