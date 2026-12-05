@@ -21,7 +21,8 @@ from exactor_quantum.benchmarks.suite import run_benchmarks  # noqa: E402
 
 def main() -> int:
     p = argparse.ArgumentParser()
-    p.add_argument("--backend", default="open", choices=["open", "none"])
+    p.add_argument("--backend", default="open",
+                   choices=["open", "none", "exactor"])
     p.add_argument("--toffoli-model", default="standard",
                    choices=["standard", "gidney"])
     p.add_argument("--verify", action="store_true")

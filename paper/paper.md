@@ -61,12 +61,16 @@ Each piece exists somewhere, but no single open tool covers the whole
 path from minimized cover to verified resource table:
 
 - **RevKit / RevLib** gives us the standard benchmark functions and
-  mature reversible-synthesis flows, but it targets reversible gate
-  counts rather than Clifford+T metrics, and it doesn't verify against
-  the source spec.
-- **Tweedledum** does strong SAT-based reversible synthesis, yet it
-  doesn't take minimized ESOP covers, doesn't prove equivalence with the
-  input function, and doesn't emit T-count/T-depth tables.
+  mature reversible-synthesis flows, including an ESOP-based synthesis
+  method and SAT-based equivalence checking. What it doesn't do is
+  report Clifford+T resource tables (T-count, T-depth) under FT cost
+  models, and its ESOP path targets reversible gates rather than
+  verified oracle circuits.
+- **Tweedledum** (part of the EPFL logic synthesis libraries, alongside
+  the fault-tolerant-oriented `caterpillar`) offers strong
+  SAT-based synthesis and T-count optimization, but doesn't consume
+  minimized ESOP covers as input and doesn't verify equivalence against
+  the source specification.
 - **ABC / ESPRESSO** are the reference minimizers and the upstream of
   our file formats. They stop at the two-level cover — no circuits, no
   resource numbers.

@@ -134,8 +134,14 @@ def run_benchmarks(
         backend = OpenESOPBackend()
     elif backend_name == "none":
         backend = None
+    elif backend_name == "exactor":
+        from ..backends.exactor import ExactorCoreAdapter
+        backend = ExactorCoreAdapter()
     else:
-        raise ValueError(f"benchmarks only support open/none backends, got {backend_name!r}")
+        raise ValueError(
+            f"unknown backend {backend_name!r}; "
+            "choose open/none/exactor"
+        )
 
     rows = []
     for name in (names or list(ORACLES)):

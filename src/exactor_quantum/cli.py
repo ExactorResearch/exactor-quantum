@@ -37,7 +37,6 @@ def _get_backend(name: str):
         return ExactorCoreAdapter()
     if name == "none":
         from .backends.base import SolverBackend
-        from .core.spec import Cube
 
         class _Identity(SolverBackend):
             name = "identity"
@@ -150,7 +149,7 @@ def cmd_export(args) -> int:
 def cmd_bench(args) -> int:
     from .benchmarks.suite import run_benchmarks
 
-    rows = run_benchmarks(backend_name=args.backend,
+    rows = run_benchmarks(names=args.oracles, backend_name=args.backend,
                           toffoli_model=args.toffoli_model)
     print(f"{'oracle':<22}{'in':>3}{'out':>4}{'cubes':>6}"
           f"{'Toff':>6}{'CNOT':>6}{'T':>7}{'T-depth':>8}{'qubits':>7}")
@@ -204,6 +203,8 @@ def build_parser() -> argparse.ArgumentParser:
     sp = sub.add_parser("bench", help="run built-in benchmark suite")
     sp.add_argument("--backend", default="open",
                     choices=["open", "exactor", "none"])
+    sp.add_argument("--oracles", nargs="*", default=None,
+                    help="subset of oracle names (default: all)")
     sp.add_argument("--toffoli-model", default="standard",
                     choices=list(T_MODELS))
     sp.add_argument("--json", default=None, help="write JSON results")
