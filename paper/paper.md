@@ -1,11 +1,11 @@
 ---
 title: "exactor-quantum: Verified ESOP Logic Synthesis for Fault-Tolerant Quantum Resource Estimation"
 authors:
-  - name: Exactor
-    orcid: 0000-0000-0000-0000  # [VERIFY_ORCID]
+  - name: Exactor  # TODO: replace with author name before submission
+    orcid: 0000-0000-0000-0000  # TODO: replace with real ORCID
 date: 2026-12-05
-repository: https://github.com/exactor/exactor-quantum  # [VERIFY_URL]
-archive: https://github.com/exactor/exactor-quantum/archive/v0.1.0.zip
+repository: https://github.com/exactor/exactor-quantum  # TODO: update to real repo URL
+archive: https://github.com/exactor/exactor-quantum/archive/v0.1.0.zip  # TODO: update to tagged release
 license: MIT
 tags:
   - quantum computing
@@ -57,7 +57,8 @@ that verify each oracle before reporting anything.
 
 # State of the field
 
-The pieces exist, but nobody has put them together:
+Each piece exists somewhere, but no single open tool covers the whole
+path from minimized cover to verified resource table:
 
 - **RevKit / RevLib** gives us the standard benchmark functions and
   mature reversible-synthesis flows, but it targets reversible gate
