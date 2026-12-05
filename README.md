@@ -1,51 +1,54 @@
 # exactor-quantum
 
-Verified logic synthesis of **quantum oracles** for **fault-tolerant
-resource estimation**. The tool compiles minimized boolean expressions
-(ESOP / SOP covers from `.esop`, `.pla`, `.blif` or xespresso files)
-into reversible oracle circuits built from CNOT and multi-controlled
-Toffoli (MCX) gates, then reports exact deterministic resource counts —
-T-count, T-depth, Toffoli-count, CNOT-count and qubit usage — and
-*formally verifies* that the generated circuit is logically equivalent
-to the specification.
+A small open-source tool for synthesizing quantum oracle circuits from
+minimized boolean expressions, with formal verification and exact
+fault-tolerant resource counts.
 
-> Scope: this project targets **fault-tolerant** quantum computing
-> (surface-code era). It does not target or claim NISQ execution.
+It reads ESOP covers (xespresso/`.esop`), Espresso PLA (`.pla`) and
+BLIF netlists, runs them through a pluggable minimizer backend, compiles
+each product term into a multi-controlled Toffoli (MCX) gate on the
+output qubit, decomposes the MCX gates into X/CNOT/Toffoli with clean
+ancillas, and reports T-count, T-depth, Toffoli-count, CNOT-count and
+qubit usage under two Toffoli cost models. A verifier then checks the
+circuit against the spec on every input assignment and prints a
+counterexample if anything disagrees. Output goes to OpenQASM 2.0,
+OpenQASM 3.0 or Qiskit source.
 
-## Architecture
+This is aimed at fault-tolerant quantum computing (surface-code era).
+Nothing here claims NISQ execution.
+
+## How it fits together
 
 ```
-            .esop / .pla / .blif / xespresso
-                          |
-                   [ parsers ]
-                          v
-                  LogicSpec (ESOP)
-                          |
-              [ SolverBackend ]  <-- pluggable minimizer
-                |            \
-        OpenESOPBackend   ExactorCoreAdapter (optional, external CLI)
-                          v
-               [ synthesizer ]   ESOP cube -> MCX(target=output)
-                          v
-                    Circuit (MCX level)
-              /          |            \
-     [ verifier ]  [ estimator ]   [ exporters ]
-   bit-parallel        T-count,      OpenQASM 2.0/3.0,
-   equivalence +       T-depth,      Qiskit source
-   counterexamples     Toffoli, ...
+.esop / .pla / .blif / xespresso
+        |
+   [ parsers ]
+        v
+ LogicSpec (ESOP)
+        |
+ [ SolverBackend ]      <- pluggable minimizer
+   |            \
+OpenESOP    ExactorCoreAdapter (optional, external CLI)
+        v
+ [ synthesizer ]   ESOP cube -> MCX on the output qubit
+        v
+   Circuit (MCX level)
+   /      |        \
+verify  estimate  export
+        |        |
+ exhaustive   T-count,    OpenQASM 2.0/3.0,
+ equivalence  T-depth,    Qiskit source
+ + counterexample Toffoli
 ```
 
-The whole pipeline — parsers, open reference backend, synthesizer,
-decomposer, estimator, exporters and verifier — is 100% open source
-(MIT) with **zero runtime dependencies**. `Exactor Core` is a
-proprietary minimizer that plugs in through the `SolverBackend`
-interface; it is never required.
+The whole pipeline is MIT licensed and has zero runtime dependencies.
+Exactor Core is a proprietary minimizer that can plug in through the
+`SolverBackend` interface; it is never required.
 
-## Installation
+## Install
 
 ```bash
 pip install -e .
-# optional extras
 pip install -e ".[dev]"       # pytest + rich (demo)
 pip install -e ".[qiskit]"    # validate exported circuits with Qiskit
 ```
@@ -53,17 +56,17 @@ pip install -e ".[qiskit]"    # validate exported circuits with Qiskit
 ## Quickstart
 
 ```bash
-# 1. Synthesize and estimate a 3-input AND oracle
+# synthesize and estimate a 3-input AND oracle
 exactor-quantum synth examples/and3.esop -o and3.circuit.json
 
-# 2. Formal verification (exhaustive, reports counterexample on failure)
+# formal check (exhaustive, prints a counterexample on failure)
 exactor-quantum verify examples/and3.esop
 # -> VERIFIED: 0 logical discrepancies (8 assignments)
 
-# 3. Export to OpenQASM 3.0
+# export to OpenQASM 3.0
 exactor-quantum export examples/and3.esop --format qasm3 > and3.qasm
 
-# 4. Run the benchmark suite
+# full benchmark suite
 exactor-quantum bench
 ```
 
@@ -71,44 +74,43 @@ exactor-quantum bench
 
 ```
 .i 3          # number of inputs
-o 1           # number of outputs
-111           # one product term per line (0/1 literals, - or x = don't care)
-1-1
+.o 1           # number of outputs
+111           # one product term per line
+1-1            # 0/1 are literals, - or x means don't care
 .e
 ```
 
 Terms are XORed. `.pla` (Espresso SOP) and `.blif` (`.names` gates) are
-also accepted; SOP covers are converted to an exact minterm ESOP.
+also accepted; SOP covers are expanded to an exact minterm ESOP.
 
-## Resource estimation models
+## Resource estimation
 
-MCX gates with `k >= 3` controls are decomposed with a Barenco-style
-clean-ancilla AND ladder (`2k - 3` Toffolis, `k - 2` ancillas). Two
-Toffoli cost models are available via `--toffoli-model`:
+MCX gates with `k >= 3` controls get decomposed with a Barenco-style
+clean-ancilla AND ladder (`2k - 3` Toffolis, `k - 2` ancillas, shared
+pool). `--toffoli-model` picks how each Toffoli is costed:
 
-| model      | T per Toffoli | T-depth per Toffoli | notes                        |
-|------------|---------------|---------------------|------------------------------|
-| `standard` | 7             | exact (Clifford+T)  | default; unitary             |
-| `gidney`   | 4             | 2 (estimate)        | measurement-assisted AND     |
+| model      | T per Toffoli | notes                                     |
+|------------|---------------|-------------------------------------------|
+| `standard` | 7             | exact 7-T Clifford+T expansion (default)  |
+| `gidney`   | 4             | analytical, measurement-assisted AND      |
 
-See `docs/decompositions.md` for the exact gate sequences.
+Gate sequences are written out in `docs/decompositions.md`.
 
-## Formal verification
+## Verification
 
-`exactor-quantum verify` simulates the MCX-level circuit on **all**
-`2^n` input assignments simultaneously (big-integer bitmasks) and
-compares each output qubit against the spec truth table. Practical up to
-~20 inputs; larger circuits should use the estimator plus spot-checks.
-On mismatch, a constructive counterexample (input assignment, expected
-vs. actual output bit) is printed.
+`exactor-quantum verify` simulates the circuit on all `2^n` inputs at
+once using big-integer bitmasks. That is fine up to roughly 20 inputs;
+beyond that, use the estimator. When the circuit disagrees with the
+spec, the tool prints the failing assignment plus expected vs. actual
+output bit.
 
 ## Development
 
 ```bash
-pytest            # full suite (< 1 s)
+pytest
 python benchmarks/run_benchmarks.py --verify
 ```
 
 ## License
 
-MIT — see `LICENSE`.
+MIT. See `LICENSE`.

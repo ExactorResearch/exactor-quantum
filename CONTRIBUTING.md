@@ -1,13 +1,14 @@
 # Contributing
 
-Contributions welcome. Please:
+A few ground rules:
 
-1. Keep the public pipeline dependency-free (stdlib only) unless a
-   feature strictly requires an optional extra.
-2. Add tests under `tests/` — the suite must stay green and fast (<30 s).
-3. Never commit benchmark numbers that were not produced by
-   `benchmarks/run_benchmarks.py` (or mark them
-   `[PENDING_EXACTOR_CORE_BENCHMARK]`).
-4. Write docs and comments in clear technical English.
+- Keep the public pipeline dependency-free (stdlib only) unless a
+  feature really needs an optional extra.
+- Add tests under `tests/` — the suite should stay green and fast
+  (well under 30 s).
+- Don't commit benchmark numbers you didn't get from
+  `benchmarks/run_benchmarks.py`. If a number needs Exactor Core,
+  mark it `[PENDING_EXACTOR_CORE_BENCHMARK]`.
+- Docs and comments in clear technical English.
 
 Run `pytest` before opening a PR.

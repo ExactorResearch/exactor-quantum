@@ -1,4 +1,4 @@
-# Usage guide
+# Usage
 
 ## Input formats
 
@@ -7,14 +7,15 @@
 ```
 .i 4
 o 1
-11-- 1-1- 1111
+11-- 1-1-
 .e
 ```
 
-- `.i n` inputs, `.o m` outputs (optional; inferred otherwise).
-- Each subsequent line lists cube strings; `-`, `x`, `X` = don't care.
-- Terms are XORed (ESOP semantics). For multi-output files, blocks are
-  separated by `# output` comments (see `exactor` adapter format).
+- `.i n` sets the input count, `.o m` the output count. Both are
+  optional and get inferred if missing.
+- Each line lists cube strings; `-`, `x` or `X` means don't care.
+- Terms are XORed. For multi-output files, put a comment line containing
+  "output" or a bare `---` between output sections.
 
 ### `.pla` (Espresso SOP)
 
@@ -42,22 +43,23 @@ o 1
 .end
 ```
 
-`.names` with multiple inputs uses a binary truth-table body. SOP covers
-are converted to an exact minterm ESOP (OR semantics preserved by
-deduplicating covered minterms before XOR emission).
+`.names` blocks with several inputs take a binary truth-table body.
+SOP covers are converted to an exact minterm ESOP — covered assignments
+are deduplicated first so the OR semantics survive the XOR form.
 
 ## Commands
 
 ```bash
-exactor-quantum synth spec.esop -o circ.json     # circuit JSON
+exactor-quantum synth spec.esop -o circ.json     # circuit as JSON
 exactor-quantum verify spec.esop                  # exhaustive check
 exactor-quantum estimate spec.esop                # resource table
 exactor-quantum export spec.esop --format qasm3   # OpenQASM 3.0
 exactor-quantum export spec.esop --format qiskit  # Python/Qiskit source
-exactor-quantum bench                             # full suite
+exactor-quantum bench                             # built-in suite
 ```
 
-Options: `--backend open|exactor|none`, `--toffoli-model standard|gidney`.
+Flags: `--backend open|exactor|none`,
+`--toffoli-model standard|gidney`.
 
 ## Python API
 
@@ -83,8 +85,8 @@ from exactor_quantum.backends.base import SolverBackend
 class MyBackend(SolverBackend):
     name = "my-minimizer"
     def minimize(self, spec):
-        return spec.esop  # list[list[Cube]] per output
+        return spec.esop   # list[list[Cube]], one cover per output
 ```
 
-The verifier independently checks every backend's output — a buggy
-minimizer can never silently corrupt the circuit.
+Whatever a backend returns gets checked independently by the verifier,
+so a broken minimizer can't quietly produce a wrong circuit.

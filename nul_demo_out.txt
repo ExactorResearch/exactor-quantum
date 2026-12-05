@@ -1,0 +1,25 @@
+-------------- exactor-quantum demo — verified oracle synthesis ---------------
+Oracle: majority-3  f(a,b,c) = ab + ac + bc
+ESOP cover: 3 product terms (XOR-accumulated, no ancillas)
+
+SOP vs ESOP resource comparison (standard Toffoli 
+                      model)                      
++------------------------------------------------+
+| Metric        | SOP (naive) | ESOP | Reduction |
+|---------------+-------------+------+-----------|
+| Toffoli-count |           9 |    3 |       67% |
+| T-count       |          63 |   21 |       67% |
+| T-depth       |          45 |   15 |       67% |
+| Qubits        |           7 |    4 |       43% |
++------------------------------------------------+
+----------------------------- Formal verification -----------------------------
+VERIFIED: 0 logical discrepancies (8 assignments)
+---------------------- OpenQASM 3.0 export (first lines) ----------------------
+   OPENQASM 3.0;
+   include "stdgates.inc";
+   qubit[4] q;
+   ccx q[0],q[1],q[3];
+   ccx q[0],q[2],q[3];
+   ccx q[1],q[2],q[3];
+   ... (6 lines total)
+----------------- Done — circuit is verified and export-ready -----------------

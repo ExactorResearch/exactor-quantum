@@ -2,9 +2,9 @@
 
 ## `exactor_quantum.core`
 
-- `Cube(literals: tuple[(var, value), ...])` — product term.
+- `Cube(literals)` — a product term, literals are `(var, value)` pairs.
   `Cube.from_string("10-")`, `cube.covers(assignment)`.
-- `LogicSpec(n_inputs, n_outputs, esop, source_format, name)` —
+- `LogicSpec(n_inputs, n_outputs, esop, ...)` —
   `truth_table(output) -> int` bitmask, `output_bit(output, a)`,
   `cube_count()`, `to_dict()/from_dict()`.
 - `Circuit(n_qubits, n_inputs, n_outputs, gates, name)` —
@@ -15,13 +15,13 @@
 ## `exactor_quantum.parsers`
 
 `parse_esop(path)`, `parse_pla(path)`, `parse_blif(path)`,
-`parse_file(path)` — all return `LogicSpec`.
+`parse_file(path)`. All return a `LogicSpec`.
 
 ## `exactor_quantum.backends`
 
-- `SolverBackend` (ABC): `minimize(spec) -> list[list[Cube]]`,
+- `SolverBackend` — `minimize(spec) -> list[list[Cube]]`,
   `minimize_spec(spec) -> LogicSpec`.
-- `OpenESOPBackend` — minterm expansion + fixed-point pairwise ESOP
+- `OpenESOPBackend` — minterm expansion plus fixed-point pairwise ESOP
   cube merging (`esop_reduce`).
 - `ExactorCoreAdapter(command=[...])` — external CLI adapter; wire
   format documented in `backends/exactor.py`.
@@ -29,6 +29,8 @@
 ## `exactor_quantum.synthesizer`
 
 - `synthesize_esop(spec, backend=None) -> Circuit`
+- `synthesize_sop(n_inputs, sop, name) -> Circuit` — naive OR-accumulate
+  baseline used for comparisons.
 - `decompose_mcx_into_ccx(circuit) -> (gates, n_qubits)`
 - `toffoli_clifford_t(c1, c2, t) -> [Primitive]`
 
@@ -36,8 +38,8 @@
 
 `estimate(circuit, toffoli_model="standard"|"gidney") -> dict` with keys
 `qubits, inputs, outputs, ancillas, x_count, cnot_count,
-toffoli_count, mcx_gates, t_count, t_depth, depth` (+ `primitive_*`
-counts for the standard model).
+toffoli_count, mcx_gates, t_count, t_depth, depth` (plus
+`primitive_*` counts under the standard model).
 
 ## `exactor_quantum.verifier`
 
@@ -48,7 +50,7 @@ counts for the standard model).
 ## `exactor_quantum.exporters`
 
 `to_qasm2(circuit)`, `to_qasm3(circuit)`, `to_qiskit(circuit)`,
-`export(circuit, fmt)` where `fmt ∈ {qasm2, qasm3, qiskit}`.
+`export(circuit, fmt)` with `fmt` in `{qasm2, qasm3, qiskit}`.
 
 ## `exactor_quantum.benchmarks`
 
