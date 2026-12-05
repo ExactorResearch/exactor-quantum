@@ -1,0 +1,7 @@
+.i 2
+.o 2
+# output 0: sum = x0 XOR x1
+10
+01
+# output 1: carry = x0 AND x1
+11
