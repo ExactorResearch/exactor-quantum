@@ -39,38 +39,55 @@ runtime dependencies and installs via `pip install`.
 
 Credible fault-tolerant resource estimation requires knowing the exact
 non-Clifford cost of every boolean oracle inside an algorithm. Two
-practical problems persist. First, classical SOP (sum-of-products)
-synthesis is wasteful when mapped to reversible logic: each product term
-needs an explicit OR-accumulation step (an extra Toffoli, two X gates and
-a clean ancilla per term). On our benchmark suite this costs roughly
-three times more T gates than an ESOP mapping, where XOR accumulation is
-native to the Toffoli target. Second, a wrong cube in a minimized cover
-produces a plausible-looking but incorrect oracle — a silent error class
-that existing toolchains do not detect. `exactor-quantum` addresses both:
-ESOP-native synthesis plus an exhaustive verifier that returns
-constructive counterexamples, all feeding a reproducible resource table
-suitable for Metriq submission.
+practical problems persist.
+
+First, classical SOP (sum-of-products) synthesis is wasteful when mapped
+to reversible logic: each product term needs an explicit OR-accumulation
+step — an extra Toffoli, two X gates and a clean ancilla per term.
+ESOP (XOR sum of products) removes this overhead entirely, because XOR
+accumulation is *native* to the Toffoli target: the target qubit is
+simply flipped whenever all literals of a product term are satisfied. On
+our benchmark suite, SOP synthesis costs roughly three times more T
+gates than the ESOP mapping on identical functions.
+
+Second, a wrong cube in a minimized cover produces a plausible-looking
+but incorrect oracle — a silent error class that existing toolchains do
+not detect and that invalidates downstream resource estimates. Boolean
+minimizers are heuristic; even exact methods can be misconfigured, and
+hand-written covers routinely contain errors. What practitioners need
+is not another minimizer but an *auditable* pipeline: minimized cover in,
+verified reversible oracle out, exact resource table, standard export.
+
+`exactor-quantum` is built around exactly that contract. The verifier is
+not an optional extra — it is part of the default workflow, and every
+published benchmark number in the repository is produced by scripts that
+verify each oracle end-to-end before reporting metrics.
 
 # State of the field
 
+Several mature tools cover parts of this space, but none occupies the
+same niche:
+
 - **RevKit / RevLib** provides the standard benchmark functions and
-  reversible-synthesis flows, but targets reversible gate counts rather
-  than Clifford+T resource metrics, and offers no ESOP-to-oracle path
-  with formal verification.
+  mature reversible-synthesis flows, but targets reversible gate counts
+  rather than Clifford+T resource metrics, and offers no ESOP-to-oracle
+  path with formal verification against the source specification.
 - **Tweedledum** synthesizes reversible circuits from classical
-  functions but does not minimize in ESOP form nor verify against the
-  specification.
-- **ABC / ESPRESSO** are the reference logic minimizers; they stop at
-  the two-level cover and do not emit quantum circuits or resource
-  estimates.
-- **Qiskit** provides transpilation and synthesis passes, but consumes
-  high-level descriptions rather than minimized ESOP covers and does
-  not perform oracle-level equivalence proofs.
+  functions using powerful SAT-based methods, but does not consume
+  minimized ESOP covers, does not verify equivalence against the input
+  spec, and does not emit T-count/T-depth resource tables.
+- **ABC / ESPRESSO** are the reference logic minimizers and are the
+  upstream of our parser formats; they stop at the two-level cover and
+  emit neither quantum circuits nor resource estimates.
+- **Qiskit** provides transpilation and synthesis passes over unitary
+  descriptions, but does not accept minimized ESOP covers as input and
+  performs no oracle-level equivalence proof.
 - **exactor-quantum** occupies the intersection: minimized ESOP in,
-  verified reversible oracle out, exact FT resource table, standard
-  QASM export. The `SolverBackend` interface additionally allows
-  plugging in stronger proprietary minimizers without affecting
-  openness.
+  verified reversible oracle out, exact fault-tolerant resource table,
+  standard QASM export. Its `SolverBackend` interface additionally
+  allows plugging in stronger (including proprietary) minimizers without
+  affecting the openness of the pipeline — the verifier re-checks every
+  backend's output independently.
 
 # Architecture, synthesis and formal verification
 
@@ -92,15 +109,29 @@ applies Gidney's 4-T analytical model on request.
 
 # Resource estimation benchmarks
 
-All numbers are produced by `benchmarks/run_benchmarks.py` and stored
-in `benchmarks/results.json`; the suite covers classical functions
-(AND-k, OR-3, parity, majority), arithmetic (half/full adder) and
-surface-code-motivated parity oracles. Every oracle is formally
-verified end-to-end (`verified=True`). Example (standard model):
-majority-3 synthesizes to 3 Toffolis / 21 T / T-depth 15 on 4 qubits,
-versus 9 Toffolis / 63 T / T-depth 45 on 7 qubits for naive SOP
-synthesis — a 67% T-count reduction. The full table ships with the
-repository and is resubmitted to Metriq.
+All numbers are produced by `benchmarks/run_benchmarks.py` and stored in
+`benchmarks/results.json`; the suite covers classical functions (AND-k,
+OR-3, parity, majority), arithmetic oracles (half and full adder) and
+surface-code-motivated parity checks (toric-code plaquette, distance-3
+surface round). Every oracle is formally verified end-to-end before its
+metrics are reported (`verified=True` for all 11 suite members).
+
+Representative results under the standard 7-T Toffoli model:
+
+| oracle       | inputs | cubes | Toffoli | T-count | T-depth | qubits |
+|--------------|--------|-------|---------|---------|---------|--------|
+| and-6        | 6      | 1     | 9       | 63      | 41      | 11     |
+| parity-6     | 6      | 32    | 288     | 2016    | 1410    | 11     |
+| majority-3   | 3      | 3     | 3       | 21      | 15      | 4      |
+| half-adder   | 2      | 3     | 3       | 21      | 15      | 4      |
+| full-adder   | 3      | 7     | 15      | 105     | 73      | 6      |
+
+The parity benchmarks use unminimized minterm covers, which is
+realistic for parity functions whose ESOP size is inherently
+`2^(n-1)`; the numbers therefore reflect the *worst-case* synthesis
+cost and motivate plugging in stronger `SolverBackend` minimizers. The
+full table ships with the repository, is regenerated in CI, and is
+formatted for direct submission to Metriq.
 
 # Acknowledgements
 
