@@ -1,0 +1,29 @@
+{
+  "tool": "exactor-quantum",
+  "version": "0.1.0",
+  "repository": "https://github.com/exactor/exactor-quantum",
+  "benchmark_script": "benchmarks/run_benchmarks.py",
+  "toffoli_model": "standard",
+  "verification": "all oracles verified exhaustively (verify_circuit)",
+  "tasks": [
+    {
+      "task": "Boolean oracle synthesis (ESOP -> reversible MCX circuit)",
+      "dataset": "built-in oracle suite (benchmarks/suite.py)",
+      "metrics": ["Toffoli-count", "T-count", "T-depth", "Qubit count", "CNOT-count"]
+    }
+  ],
+  "results": [
+    {"oracle": "and-3", "inputs": 3, "outputs": 1, "esop_cubes": 1, "toffoli_count": 3, "t_count": 21, "t_depth": 14, "qubits": 5, "cnot_count": 0},
+    {"oracle": "and-5", "inputs": 5, "outputs": 1, "esop_cubes": 1, "toffoli_count": 7, "t_count": 49, "t_depth": 32, "qubits": 9, "cnot_count": 0},
+    {"oracle": "and-6", "inputs": 6, "outputs": 1, "esop_cubes": 1, "toffoli_count": 9, "t_count": 63, "t_depth": 41, "qubits": 11, "cnot_count": 0},
+    {"oracle": "or-3", "inputs": 3, "outputs": 1, "esop_cubes": 7, "toffoli_count": 6, "t_count": 42, "t_depth": 28, "qubits": 5, "cnot_count": 0},
+    {"oracle": "parity-4", "inputs": 4, "outputs": 1, "esop_cubes": 8, "toffoli_count": 40, "t_count": 280, "t_depth": 194, "qubits": 7, "cnot_count": 0},
+    {"oracle": "parity-6", "inputs": 6, "outputs": 1, "esop_cubes": 32, "toffoli_count": 288, "t_count": 2016, "t_depth": 1410, "qubits": 11, "cnot_count": 0},
+    {"oracle": "majority-3", "inputs": 3, "outputs": 1, "esop_cubes": 3, "toffoli_count": 3, "t_count": 21, "t_depth": 15, "qubits": 4, "cnot_count": 0},
+    {"oracle": "half-adder", "inputs": 2, "outputs": 2, "esop_cubes": 3, "toffoli_count": 3, "t_count": 21, "t_depth": 15, "qubits": 4, "cnot_count": 0},
+    {"oracle": "full-adder", "inputs": 3, "outputs": 2, "esop_cubes": 7, "toffoli_count": 15, "t_count": 105, "t_depth": 73, "qubits": 6, "cnot_count": 0},
+    {"oracle": "toric-plaquette-4", "inputs": 4, "outputs": 1, "esop_cubes": 8, "toffoli_count": 40, "t_count": 280, "t_depth": 194, "qubits": 7, "cnot_count": 0},
+    {"oracle": "surface-d3", "inputs": 9, "outputs": 1, "esop_cubes": 256, "toffoli_count": 3840, "t_count": 26880, "t_depth": 18946, "qubits": 17, "cnot_count": 0}
+  ],
+  "reproduce": "python benchmarks/run_benchmarks.py --json out.json"
+}
