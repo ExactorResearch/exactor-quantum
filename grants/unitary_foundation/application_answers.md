@@ -60,10 +60,15 @@ exact Clifford+T table → standard QASM in one go.
 
 ## Deliverables & Milestones (3–6 months)
 
+The core pipeline — parsers, solver backend, synthesizer, verifier,
+estimator, exporters, CLI, tests, benchmarks, demo — is already built,
+tested and public at the repository link. The grant would fund the
+remaining work to make it a durable community tool:
+
 | Milestone | Deliverable | Measurable target |
 |---|---|---|
-| M1 (mo 1–2) | v0.2 release | Multi-output ESOP; SolverBackend plugin docs; RevLib import |
-| M2 (mo 2–3) | Better ESOP backend | Exorlink-style reduction; benchmark delta vs v0.1 on ≥10 oracles |
+| M1 (mo 1–2) | v0.2 release | Multi-output ESOP improvements; SolverBackend plugin docs; RevLib oracle import |
+| M2 (mo 2–3) | Native ESOP backend | Port ESOP minimization into Exactor Core to close the gap shown in `benchmarks/README.md` (SOP→ESOP fallback costs up to 4x more Toffolis on ESOP-favorable functions); benchmark delta on ≥10 oracles |
 | M3 (mo 3–4) | Scalability | Verify + estimate to n≤24; benchmark suite ≤5 min in CI |
 | M4 (mo 4–5) | JOSS submission | paper.md submitted; DOI assigned |
 | M5 (mo 5–6) | Community | Metriq tables published; Discord feedback loop; v0.2 tagged |
