@@ -1,7 +1,7 @@
 {
   "tool": "exactor-quantum",
   "version": "0.1.0",
-  "repository": "https://github.com/exactor/exactor-quantum",
+  "repository": "https://github.com/ExactorResearch/exactor-quantum",
   "benchmark_script": "benchmarks/run_benchmarks.py",
   "toffoli_model": "standard",
   "verification": "all oracles verified exhaustively (verify_circuit)",

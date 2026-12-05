@@ -4,8 +4,8 @@ authors:
   - name: Exactor  # TODO: replace with author name before submission
     orcid: 0000-0000-0000-0000  # TODO: replace with real ORCID
 date: 2026-12-05
-repository: https://github.com/exactor/exactor-quantum  # TODO: update to real repo URL
-archive: https://github.com/exactor/exactor-quantum/archive/v0.1.0.zip  # TODO: update to tagged release
+repository: https://github.com/ExactorResearch/exactor-quantum
+archive: https://github.com/ExactorResearch/exactor-quantum/archive/v0.1.0.zip
 license: MIT
 tags:
   - quantum computing

@@ -28,7 +28,7 @@ oracles verified):
 Same majority-3 through naive SOP synthesis: 9 Toffolis / 63 T. ESOP
 wins because XOR accumulation is free on a Toffoli target.
 
-Repo: https://github.com/exactor/exactor-quantum — JOSS submission is on
+Repo: https://github.com/ExactorResearch/exactor-quantum — JOSS submission is on
 the roadmap.
 
 Two questions:
