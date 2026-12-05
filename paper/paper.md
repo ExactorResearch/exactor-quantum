@@ -1,8 +1,8 @@
 ---
 title: "exactor-quantum: Verified ESOP Logic Synthesis for Fault-Tolerant Quantum Resource Estimation"
 authors:
-  - name: Exactor  # TODO: replace with author name before submission
-    orcid: 0000-0000-0000-0000  # TODO: replace with real ORCID
+  - name: Juan Carlos López González
+    orcid: 0000-0003-3089-2700
 date: 2026-12-05
 repository: https://github.com/ExactorResearch/exactor-quantum
 archive: https://github.com/ExactorResearch/exactor-quantum/archive/v0.1.0.zip
